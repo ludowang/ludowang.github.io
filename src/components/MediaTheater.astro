@@ -1,0 +1,60 @@
+---
+interface Props {
+  title: string;
+  poster?: string;
+  videoSrc?: string;
+}
+
+const { title, poster = '', videoSrc = '' } = Astro.props;
+---
+
+{
+  videoSrc && (
+    <div class="theater-wrap">
+      <div class="theater-stage" data-inline-theater>
+        <video
+          class="theater-video"
+          preload="metadata"
+          playsinline
+          poster={poster || undefined}
+          aria-label={title}
+          data-theater-video
+        >
+          <source src={videoSrc} type="video/mp4" />
+        </video>
+        <button type="button" class="lightbox-play-overlay" data-theater-play aria-label="播放视频">
+          <span class="lightbox-play-circle">
+            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M4.5 2.7a.6.6 0 0 1 .9-.52l8.2 5.3a.6.6 0 0 1 0 1.04l-8.2 5.3a.6.6 0 0 1-.9-.52V2.7Z" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-inline-theater]').forEach((stage) => {
+    const video = stage.querySelector<HTMLVideoElement>('[data-theater-video]');
+    const playBtn = stage.querySelector<HTMLButtonElement>('[data-theater-play]');
+    if (!video || !playBtn) return;
+
+    playBtn.addEventListener('click', async () => {
+      video.controls = true;
+      video.muted = false;
+      video.volume = 1;
+      playBtn.hidden = true;
+      try {
+        await video.play();
+      } catch {
+        // native controls remain visible
+      }
+    });
+
+    video.addEventListener('ended', () => {
+      video.controls = false;
+      playBtn.hidden = false;
+    });
+  });
+</script>

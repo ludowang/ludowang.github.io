@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OutputStream from '../components/OutputStream.astro';
+import EnjoySection from '../components/EnjoySection.astro';
+import { siteConfig } from '../data/site';
+import { enjoyConfig } from '../data/enjoy';
+
+/**
+ * 发布与排序逻辑：
+ * 1. 只展示 draft !== true 的已发布内容；
+ * 2. 标记 featured: true 的代表作置顶；
+ * 3. 其余严格按 date 时间倒序（最新在前），同月份按 order 微调。
+ */
+const outputs = (await getCollection('outputs', ({ data }) => !data.draft)).sort((a, b) => {
+  if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+  if (a.data.date !== b.data.date) return b.data.date.localeCompare(a.data.date);
+  return a.data.order - b.data.order;
+});
+
+const hasOutputs = outputs.length > 0;
+const hasEnjoy = enjoyConfig.photos.some((p) => Boolean(p.src));
+---
+
+<BaseLayout isHome={true}>
+  <div class="site-wrapper">
+    <section class="hero-section" id="about" aria-label="关于 Luda">
+      <div class="hero-copy">
+        <h1 class="hero-title">
+          {siteConfig.hero.greeting} <span class="hero-name">{siteConfig.hero.name}</span>。
+        </h1>
+
+        {siteConfig.hero.motto && (
+          <p class="hero-motto">{siteConfig.hero.motto}</p>
+        )}
+
+        <p class="hero-bio">
+          {siteConfig.hero.bio}
+        </p>
+
+        {
+          siteConfig.contacts.length > 0 && (
+            <nav class="hero-contacts" aria-label="联系方式与关注入口">
+              {siteConfig.contacts.map((contact) =>
+                contact.type === 'qr-modal' ? (
+                  <button
+                    type="button"
+                    class="contact-link"
+                    data-open-qr
+                    data-qr-title={contact.modalTitle || contact.display}
+                    data-qr-src={contact.qrImage || ''}
+                  >
+                    <span>{contact.display}</span>
+                  </button>
+                ) : contact.type === 'email' ? (
+                  <a class="contact-link contact-email" href={contact.href}>
+                    <span>{contact.display}</span>
+                  </a>
+                ) : (
+                  contact.href && (
+                    <a
+                      class="contact-link"
+                      href={contact.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{contact.display}</span>
+                      <span class="ext-arrow" aria-hidden="true">↗</span>
+                    </a>
+                  )
+                )
+              )}
+            </nav>
+          )
+        }
+      </div>
+
+      <div class="hero-artwork">
+        <img
+          class="hero-ink-art"
+          src={siteConfig.hero.artwork}
+          alt={siteConfig.hero.artworkAlt}
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+    </section>
+
+    {
+      hasOutputs && (
+        <>
+          <hr class="gallery-divider" />
+          <OutputStream items={outputs} />
+        </>
+      )
+    }
+
+    {
+      hasEnjoy && (
+        <>
+          <hr class="gallery-divider" />
+          <EnjoySection />
+        </>
+      )
+    }
+  </div>
+</BaseLayout>

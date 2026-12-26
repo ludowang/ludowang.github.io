@@ -1,0 +1,155 @@
+---
+import { outputFilterGroups, kindMeta } from '../data/site';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  items: CollectionEntry<'outputs'>[];
+}
+
+const { items } = Astro.props;
+const activeGroups = new Set(items.map((item) => kindMeta[item.data.kind].group));
+const showFilters = activeGroups.size > 1;
+
+const cardItems = items.filter((item) => Boolean(item.data.cover));
+const textOnlyItems = items.filter((item) => !item.data.cover);
+
+/**
+ * 卡片列数自适应：
+ * - 只有 1 张卡片时自动升格为横向全宽主卡，避免右侧大片留白；
+ * - 普通卡片为 2 张或 4 张时走 2 列对称排版；
+ * - 其余走 3 列桌面画册排版。
+ */
+const isSoloCard = cardItems.length === 1;
+const regularCardCount = isSoloCard
+  ? 0
+  : cardItems.filter((item) => !item.data.featured).length;
+const gridCols = regularCardCount === 2 || regularCardCount === 4 ? '2' : '3';
+---
+
+<section class="works-section" id="works" aria-labelledby="works-heading">
+  <div class="works-header">
+    <h2 id="works-heading" class="works-heading">Outputs</h2>
+    {
+      showFilters && (
+        <div class="stream-filters" role="tablist" aria-label="Filter outputs">
+          {outputFilterGroups
+            .filter((g) => g.id === 'all' || activeGroups.has(g.id))
+            .map((group, idx) => (
+              <button
+                type="button"
+                class:list={['filter-btn', { 'is-active': idx === 0 }]}
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-filter={group.id}
+              >
+                {group.label}
+              </button>
+            ))}
+        </div>
+      )
+    }
+  </div>
+
+  {
+    cardItems.length > 0 && (
+      <div class="works-grid" id="works-grid" data-cols={gridCols}>
+        {cardItems.map((item) => {
+          const meta = kindMeta[item.data.kind];
+          const featuredLayout = isSoloCard || item.data.featured;
+          return (
+            <a
+              class:list={[
+                'work-card-link',
+                {
+                  'is-featured': featuredLayout,
+                  'is-writing': item.data.kind === 'writing',
+                },
+              ]}
+              href={`/outputs/${item.id}/`}
+              data-filter-item
+              data-group={meta.group}
+            >
+              <article class="work-card">
+                {item.data.cover && (
+                  <div class:list={['work-art-stage', { 'is-photo-stage': item.data.coverStyle === 'photo' }]}>
+                    <img
+                      class:list={['work-art', { 'is-photo': item.data.coverStyle === 'photo' }]}
+                      src={item.data.cover}
+                      alt={item.data.title}
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </div>
+                )}
+
+                <div class="work-body">
+                  <h3 class="work-title">{item.data.title}</h3>
+                  <p class="work-summary">{item.data.summary}</p>
+                  <div class="work-meta">
+                    <span class="work-kind">{meta.label}</span>
+                    <span aria-hidden="true">·</span>
+                    <time>{item.data.date}</time>
+                  </div>
+                </div>
+              </article>
+            </a>
+          );
+        })}
+      </div>
+    )
+  }
+
+  {
+    textOnlyItems.length > 0 && (
+      <ul
+        class:list={['essay-rows', { 'is-standalone': cardItems.length === 0 }]}
+        id="essay-rows"
+      >
+        {textOnlyItems.map((item) => {
+          const meta = kindMeta[item.data.kind];
+          return (
+            <li class="essay-row-item" data-filter-item data-group={meta.group}>
+              <a class="essay-row-link" href={`/outputs/${item.id}/`}>
+                <span class="essay-row-kind">{meta.label}</span>
+                <div>
+                  <span class="essay-row-title">{item.data.title}</span>
+                  <p class="essay-row-desc">{item.data.summary}</p>
+                </div>
+                <time class="essay-row-date">{item.data.date}</time>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+</section>
+
+<script>
+  const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+  const worksGrid = document.getElementById('works-grid');
+  const essayRows = document.getElementById('essay-rows');
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.filter || 'all';
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      [worksGrid, essayRows].forEach((container) => {
+        if (!container) return;
+        const items = Array.from(container.querySelectorAll<HTMLElement>('[data-filter-item]'));
+        let visibleCount = 0;
+        items.forEach((item) => {
+          const match = target === 'all' || item.dataset.group === target;
+          item.hidden = !match;
+          if (match) visibleCount += 1;
+        });
+        container.hidden = visibleCount === 0;
+      });
+    });
+  });
+</script>

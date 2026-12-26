@@ -1,0 +1,16 @@
+# Dependencies & Build Output
+node_modules/
+dist/
+.astro/
+.cloudflare/
+
+# Private Local Drafts & Large Media (never push to public GitHub repo)
+src/content/drafts/
+draft-assets/
+
+# Environment & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

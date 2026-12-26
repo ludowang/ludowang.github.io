@@ -1,0 +1,46 @@
+---
+---
+
+<div class="modal-backdrop" id="qr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h3 id="qr-modal-title" class="modal-title" data-modal-title></h3>
+      <button type="button" class="modal-close" data-modal-close aria-label="关闭">×</button>
+    </div>
+
+    <div class="qr-card">
+      <img class="qr-image" data-modal-img alt="微信公众号二维码" />
+    </div>
+    <p class="modal-caption">微信扫一扫关注</p>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById('qr-modal');
+  const titleEl = modal?.querySelector<HTMLElement>('[data-modal-title]');
+  const imgEl = modal?.querySelector<HTMLImageElement>('[data-modal-img]');
+  const closeTriggers = document.querySelectorAll('[data-modal-close]');
+
+  const closeModal = () => {
+    if (modal) modal.hidden = true;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-open-qr]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      if (!modal || !titleEl || !imgEl) return;
+      titleEl.textContent = trigger.dataset.qrTitle || '';
+      imgEl.src = trigger.dataset.qrSrc || '';
+      modal.hidden = false;
+    });
+  });
+
+  closeTriggers.forEach((el) => el.addEventListener('click', closeModal));
+
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && !modal.hidden) closeModal();
+  });
+</script>

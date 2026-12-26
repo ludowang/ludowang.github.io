@@ -1,0 +1,27 @@
+---
+import { enjoyConfig } from '../data/enjoy';
+
+const validPhotos = enjoyConfig.photos.filter((p) => Boolean(p.src));
+---
+
+<section class="enjoy-section" id="enjoy" aria-labelledby="enjoy-heading">
+  <div class="works-header">
+    <h2 id="enjoy-heading" class="works-heading">{enjoyConfig.heading}</h2>
+  </div>
+
+  <div class="enjoy-grid">
+    {validPhotos.map((photo) => (
+      <figure class="bookplate-figure">
+        <div class="bookplate-frame">
+          <img src={photo.src} alt={photo.alt} loading="lazy" />
+        </div>
+        {(photo.location || photo.date) && (
+          <figcaption class="bookplate-caption">
+            <span>{photo.location || photo.alt}</span>
+            {photo.date && <time>{photo.date}</time>}
+          </figcaption>
+        )}
+      </figure>
+    ))}
+  </div>
+</section>
