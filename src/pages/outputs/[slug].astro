@@ -44,7 +44,7 @@ const isBuildWithArt = entry.data.kind === 'build' && Boolean(entry.data.cover);
               <p class="detail-summary">{entry.data.summary}</p>
 
               {entry.data.externalUrl && (
-                <div style="margin-top: 1.15rem;">
+                <div class="detail-external">
                   <a
                     class="editorial-link"
                     href={entry.data.externalUrl}
@@ -93,6 +93,13 @@ const isBuildWithArt = entry.data.kind === 'build' && Boolean(entry.data.cover);
           <Content />
         </div>
       )}
+
+      <div class:list={[isMedia ? 'detail-stage' : 'detail-reading', 'detail-end']}>
+        <a class="back-link" href="/#works">
+          <span class="arrow" aria-hidden="true">←</span>
+          <span>Outputs</span>
+        </a>
+      </div>
     </article>
   </div>
 </BaseLayout>

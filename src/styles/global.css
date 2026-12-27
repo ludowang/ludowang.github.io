@@ -124,7 +124,7 @@ main {
    Left: Balanced Ivory Typography · Right: Seamless Hand-Painted Vignette
    ========================================================================== */
 .hero-section {
-  padding: clamp(2.75rem, 6.5vh, 4.5rem) 0 clamp(2.5rem, 5.5vh, 3.75rem);
+  padding: clamp(1.75rem, 3.5vh, 3.25rem) 0 clamp(1.75rem, 3.5vh, 3rem);
   display: grid;
   grid-template-columns: minmax(440px, 1.24fr) minmax(0, 1fr);
   gap: clamp(1rem, 2vw, 2rem);
@@ -268,7 +268,7 @@ main {
    Outputs — Unified, Restraint-Driven 4-Slot Card Spec
    ========================================================================== */
 .works-section {
-  padding-top: clamp(2.75rem, 6vh, 4rem);
+  padding-top: clamp(1.75rem, 3.5vh, 3rem);
   padding-bottom: clamp(4.5rem, 10vh, 7rem);
 }
 
@@ -278,7 +278,7 @@ main {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .works-heading {
@@ -390,7 +390,7 @@ main {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: clamp(1.5rem, 3.5vw, 2.75rem);
   align-items: center;
-  padding: clamp(1.4rem, 2.8vw, 2.15rem);
+  padding: clamp(1.25rem, 2.2vw, 1.75rem);
 }
 
 @media (max-width: 820px) {
@@ -434,7 +434,11 @@ main {
 }
 
 .work-card-link.is-featured.is-writing .work-art-stage {
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
+}
+
+.work-card-link.is-featured.is-writing .work-card {
+  padding: clamp(1.15rem, 1.8vw, 1.5rem);
 }
 
 .work-art {
@@ -792,7 +796,7 @@ main {
    Detail Pages — Reading, Build Notes & Standalone Video Theater
    ========================================================================== */
 .detail-article {
-  padding: clamp(2.25rem, 4.5vh, 3.4rem) 0 clamp(4.5rem, 9vh, 7rem);
+  padding: clamp(1.75rem, 3.5vh, 3rem) 0 clamp(3.5rem, 7vh, 5.5rem);
 }
 
 .detail-stage {
@@ -806,7 +810,17 @@ main {
 }
 
 .back-bar {
-  margin-bottom: 1.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.detail-end {
+  margin-top: 3.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-tinted);
+}
+
+.detail-external {
+  margin-top: 0.85rem;
 }
 
 .back-link {
@@ -837,6 +851,13 @@ main {
   border-bottom: 1px solid var(--color-tinted);
 }
 
+/* Essay: cover flows straight into the prose, no extra rule */
+.detail-header:has(.essay-cover-wrap) {
+  margin-bottom: 1.75rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .detail-header-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(180px, 0.65fr);
@@ -860,7 +881,7 @@ main {
 }
 
 .essay-cover-wrap {
-  margin-top: 1.55rem;
+  margin-top: 1.35rem;
   border-radius: 6px;
   overflow: hidden;
 }
@@ -874,12 +895,15 @@ main {
 .essay-cover-img {
   width: 100%;
   height: auto;
+  max-height: 340px;
+  object-fit: contain;
   display: block;
   mix-blend-mode: multiply;
   filter: brightness(1.02) contrast(1.03);
 }
 
 .essay-cover-img.is-photo {
+  max-height: none;
   mix-blend-mode: normal;
   filter: none;
   border-radius: 2px;
